@@ -1,9 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { CadastroReativo } from './cadastro-reativo/cadastro-reativo';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  standalone: true,
+  imports: [RouterOutlet, CadastroReativo],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

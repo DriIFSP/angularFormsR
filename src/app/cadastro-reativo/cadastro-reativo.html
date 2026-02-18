@@ -1,0 +1,108 @@
+<!-- Título do formulário -->
+<h2>Cadastro de Corretores</h2>
+
+<!--
+  [formGroup]="form"
+  Conecta o formulário HTML ao FormGroup criado no TypeScript.
+
+  (ngSubmit)="enviar()"
+  Chama o método enviar() quando o formulário é submetido.
+
+  novalidate
+  Desativa a validação padrão do navegador,
+  deixando o Angular controlar as validações.
+-->
+<form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+
+    <!--
+    @for percorre a lista "campos" criada no TypeScript.
+    Para cada item da lista, o bloco interno será renderizado.
+
+    track campo.control
+    Define uma chave única para cada item,
+    evitando recriação desnecessária de elementos.
+  -->
+    @for (campo of campos; track campo.control) {
+
+    <div class="campo">
+
+        <!--
+        Label do campo.
+        [for] conecta o label ao input com o mesmo id.
+      -->
+        <label [for]="campo.control">
+            {{ campo.label }}
+        </label>
+
+        <!--
+        Input dinâmico.
+
+        [id] → define o id do input.
+        [type] → define o tipo (text ou tel).
+        [placeholder] → texto de orientação.
+        [formControlName] → conecta o input ao FormControl correspondente.
+      -->
+        <input [id]="campo.control" [type]="campo.type" [placeholder]="campo.placeholder"
+            [formControlName]="campo.control" [attr.maxlength]="
+    campo.control === 'nome' ? 100 :
+    campo.control === 'creci' ? 15 :
+    campo.control === 'celular' ? 15 :
+    100
+  " (input)="campo.control === 'celular' && onInputCelular($event)" />
+
+        <!--
+        @if exibe mensagem de erro somente se houver erro no campo.
+
+        temErro() verifica se o campo está inválido e foi tocado.
+        erro() retorna a mensagem adequada.
+      -->
+        @if (temErro(campo.control)) {
+        <small>
+            {{ erro(campo.control) }}
+        </small>
+        }
+
+    </div>
+    }
+
+    <!-- Área de botões -->
+    <div class="botoes">
+
+        <!--
+      type="submit" → dispara o envio do formulário.
+      [disabled]="form.invalid" → desabilita enquanto houver erro.
+    -->
+        <button type="submit" [disabled]="form.invalid">
+            Enviar
+        </button>
+
+        <!--
+      type="button" evita que o botão envie o formulário.
+      (click)="limpar()" chama o método que reseta os campos.
+    -->
+        <button type="button" (click)="limpar()">
+            Limpar
+        </button>
+
+    </div>
+
+</form>
+
+<hr>
+
+<!--
+  Bloco apenas didático.
+  Mostra o objeto completo do formulário em tempo real.
+-->
+<h3>Preview do modelo</h3>
+
+<!--
+  | json transforma o objeto em texto formatado.
+-->
+<pre>{{ form.value | json }}</pre>
+
+<!--
+  Mostra o status atual do formulário:
+  VALID ou INVALID
+-->
+<p>Status: <strong>{{ form.status }}</strong></p>
